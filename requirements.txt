@@ -1,0 +1,4 @@
+requests>=2.31
+skyfield>=1.49
+matplotlib>=3.8
+pytest>=8.0
