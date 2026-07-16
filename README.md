@@ -34,20 +34,20 @@ The signal arrives at the satellite already corrected, so the base station can o
 
 ### Finding 1 — pre-compensation works, and it isn't close
 
-With a fresh correction, the residual is essentially zero. On a real pass the uncompensated impairment was ~14,900 µs of timing advance and ~12,800 Hz of Doppler; after pre-compensation, both drop to nothing.
+With a fresh correction, the residual is essentially zero. On a real pass of **STARLINK-1008** over Aberdeen the uncompensated impairment was **9,860 µs** of timing advance and **39,756 Hz** of Doppler; after pre-compensation, both drop to nothing.
 
 This is worth being precise about: with perfect knowledge and zero delay the correction is exact **by construction**, not by discovery. That's not a cheat — it's the point. The scheme is geometrically exact. The engineering question isn't *whether* it works, it's *what breaks it*.
 
-### Finding 2 — it must be refreshed every ~350 ms, and timing breaks first
+### Finding 2 — it must be refreshed every ~100 ms, and timing breaks first
 
 A LEO satellite moves several km/s, so a correction is stale the moment it's computed. Sweeping the age of the applied correction against the 3GPP tolerances:
 
 | Constraint | Tolerance | Max refresh interval |
 |---|---|---|
-| Residual **timing** error | cyclic prefix, 4.69 µs @ 15 kHz SCS | **~350 ms** |
-| Residual **frequency** error | ±0.1 ppm = ±200 Hz @ 2 GHz (TS 38.101-5) | ~1,250 ms |
+| Residual **timing** error | cyclic prefix, 4.69 µs @ 15 kHz SCS | **~100 ms** |
+| Residual **frequency** error | ±0.1 ppm = ±200 Hz @ 2 GHz (TS 38.101-5) | ~400 ms |
 
-**Timing is the binding constraint — roughly 3.5× stricter than frequency.** That isn't obvious going in: Doppler is the impairment people talk about, but on this pass it's the *timing* that fails first. A correction just one second old already blows the cyclic prefix by ~2.7×.
+**Timing is the binding constraint — roughly 4× stricter than frequency.** That isn't obvious going in: Doppler is the impairment people talk about, but on this pass it's the *timing* that fails first. A correction just one second old already blows the cyclic prefix by ~8.5×.
 
 ### A closed-form cross-check
 
@@ -57,7 +57,7 @@ Residual timing error grows at `2 · range_rate / c` per second of staleness, so
 max_refresh ≈ CP · c / (2 · max_range_rate)
 ```
 
-For the test pass this gives **366 ms**, against **350 ms** from the swept simulation (the largest grid point below it). Two independent methods agreeing is the reason to trust either. Both are locked into the tests.
+For the STARLINK-1008 pass this gives **118 ms**, against **100 ms** from the swept simulation (the largest grid point below it). Two independent methods agreeing is the reason to trust either. Both are locked into the tests.
 
 ### A third result: GNSS accuracy is a non-issue
 
